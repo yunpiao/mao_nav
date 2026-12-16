@@ -35,7 +35,11 @@ const handleClear = () => {
 
 const handleKeydown = (e) => {
   if (e.key === 'Enter' && localValue.value) {
-    window.open(`https://www.google.com/search?q=${encodeURIComponent(localValue.value)}`, '_blank')
+    window.open(
+      `https://www.google.com/search?q=${encodeURIComponent(localValue.value)}`,
+      '_blank',
+      'noopener,noreferrer'
+    )
   }
 }
 </script>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useNavigation } from '@/apis/useNavigation.js'
+import { filterCategories, countTotalSites } from '@/utils/navigation.js'
 import NavHeader from '@/components/common/NavHeader.vue'
 import SearchBar from '@/components/common/SearchBar.vue'
 import FilterSection from '@/components/common/FilterSection.vue'
@@ -40,32 +41,13 @@ const allTags = computed(() => {
 })
 
 const filteredCategories = computed(() => {
-  let result = categories.value
-
-  // Filter by search query
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    result = result.map(cat => ({
-      ...cat,
-      sites: cat.sites.filter(site =>
-        site.name.toLowerCase().includes(query) ||
-        (site.description && site.description.toLowerCase().includes(query)) ||
-        site.url.toLowerCase().includes(query)
-      )
-    })).filter(cat => cat.sites.length > 0)
-  }
-
-  // Filter by selected tag
-  if (selectedTag.value) {
-    result = result.filter(cat => cat.id === selectedTag.value)
-  }
-
-  return result
+  return filterCategories(categories.value, {
+    query: searchQuery.value,
+    categoryId: selectedTag.value
+  })
 })
 
-const totalSites = computed(() => {
-  return categories.value.reduce((sum, cat) => sum + (cat.sites?.length || 0), 0)
-})
+const totalSites = computed(() => countTotalSites(categories.value))
 
 // --- Handlers ---
 const handleSearch = (query) => {

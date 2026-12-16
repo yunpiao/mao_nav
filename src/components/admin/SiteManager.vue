@@ -113,7 +113,7 @@
                   {{ site.description }}
                 </p>
                 <a
-                  :href="site.url"
+                  :href="sanitizeHttpUrl(site.url) || '#'"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="text-xs text-blue-600 hover:text-blue-700 hover:underline truncate block"
@@ -345,6 +345,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import draggable from 'vuedraggable'
+import { isSafeHttpUrl, sanitizeHttpUrl, sanitizeIconUrl } from '@/utils/navigation.js'
 import {
   Plus,
   Save,
@@ -466,9 +467,9 @@ const getCategoryName = (categoryId) => {
 const getIconDisplayUrl = (iconPath) => {
   if (!iconPath) return ''
   if (iconPreviews.value.has(iconPath)) {
-    return iconPreviews.value.get(iconPath)
+    return sanitizeIconUrl(iconPreviews.value.get(iconPath))
   }
-  return iconPath
+  return sanitizeIconUrl(iconPath)
 }
 
 // Edit site
@@ -582,13 +583,13 @@ const tryFallbackServices = async (domain) => {
 
 // Auto detect icon
 const autoDetectIcon = async () => {
-  if (!formData.value.url) {
-    alert('Please enter the site URL first')
+  if (!isSafeHttpUrl(formData.value.url)) {
+    alert('Please enter a valid http:// or https:// site URL first')
     return
   }
 
   try {
-    const url = new URL(formData.value.url)
+    const url = new URL(formData.value.url.trim())
     await tryFallbackServices(url.host)
   } catch {
     alert('Invalid URL format')
@@ -603,6 +604,19 @@ const saveSite = () => {
     return
   }
 
+  const safeUrl = sanitizeHttpUrl(formData.value.url)
+  if (!safeUrl) {
+    alert('Please enter a valid http:// or https:// URL')
+    return
+  }
+
+  const rawIcon = (formData.value.icon || '').trim()
+  const safeIcon = rawIcon ? sanitizeIconUrl(rawIcon) : ''
+  if (rawIcon && !safeIcon) {
+    alert('Icon URL must use http(s), blob:, or a safe relative path')
+    return
+  }
+
   if (!category.sites) {
     category.sites = []
   }
@@ -614,10 +628,10 @@ const saveSite = () => {
 
     const updatedSite = {
       id: editingSite.value.id,
-      name: formData.value.name,
-      url: formData.value.url,
-      description: formData.value.description,
-      icon: formData.value.icon
+      name: formData.value.name.trim(),
+      url: safeUrl,
+      description: (formData.value.description || '').trim(),
+      icon: safeIcon
     }
 
     if (originalCategory && originalCategory.id === formData.value.categoryId) {
@@ -634,10 +648,10 @@ const saveSite = () => {
   } else {
     const newSite = {
       id: `site-${Date.now()}`,
-      name: formData.value.name,
-      url: formData.value.url,
-      description: formData.value.description,
-      icon: formData.value.icon
+      name: formData.value.name.trim(),
+      url: safeUrl,
+      description: (formData.value.description || '').trim(),
+      icon: safeIcon
     }
     category.sites.push(newSite)
   }

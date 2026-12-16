@@ -96,6 +96,7 @@ const toggleDarkMode = () => {
             <a
               href="https://github.com/maodeyu180/mao_nav"
               target="_blank"
+              rel="noopener noreferrer"
               class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Github class="w-4 h-4" />

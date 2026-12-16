@@ -1,22 +1,19 @@
 <script setup>
+import { computed } from 'vue'
 import { ExternalLink } from 'lucide-vue-next'
+import { getSiteEmoji, sanitizeHttpUrl, sanitizeIconUrl } from '@/utils/navigation.js'
 
-defineProps({
+const props = defineProps({
   site: {
     type: Object,
     required: true
   }
 })
 
-// Fallback emoji icons
-const emojiIcons = ['🌟', '⭐', '✨', '💎', '🚀', '🔥', '🎯', '🎨', '🎪', '🎧', '💡', '🔮', '🧿', '🌈', '⚡']
+const safeHref = computed(() => sanitizeHttpUrl(props.site?.url) || '#')
+const safeIcon = computed(() => sanitizeIconUrl(props.site?.icon))
 
-const getFallbackEmoji = (id) => {
-  let seed = 0
-  const str = String(id)
-  for (let i = 0; i < str.length; i++) seed += str.charCodeAt(i)
-  return emojiIcons[seed % emojiIcons.length]
-}
+const getFallbackEmoji = (id) => getSiteEmoji(id)
 
 const handleImageError = (e, id) => {
   e.target.style.display = 'none'
@@ -40,7 +37,7 @@ const extractDomain = (url) => {
 
 <template>
   <a
-    :href="site.url"
+    :href="safeHref"
     target="_blank"
     rel="noopener noreferrer"
     class="directory-item group block"
@@ -49,8 +46,8 @@ const extractDomain = (url) => {
       <!-- Icon -->
       <div class="directory-icon-sm flex-shrink-0 overflow-hidden">
         <img
-          v-if="site.icon"
-          :src="site.icon"
+          v-if="safeIcon"
+          :src="safeIcon"
           :alt="site.name"
           class="w-5 h-5 object-contain"
           loading="lazy"
